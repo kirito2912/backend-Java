@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Pruebas Portal Votos</title>
+    <style>
+      body{font-family:system-ui,Segoe UI,Arial;margin:20px}
+      input,select,button{margin:4px 0;padding:6px}
+      .box{border:1px solid #ddd;padding:12px;margin:8px 0;border-radius:6px}
+      pre{background:#f7f7f7;padding:8px;max-height:240px;overflow:auto}
+    </style>
+  </head>
+  <body>
+    <h2>Interfaz de prueba - Portal Votos</h2>
+
+    <div class="box">
+      <strong>Registro</strong><br/>
+      <input id="reg_username" placeholder="usuario" value="tester" />
+      <input id="reg_password" placeholder="password" value="testpass" />
+      <input id="reg_dni" placeholder="dni" value="11111111" />
+      <button onclick="registro()">Registrar</button>
+    </div>
+
+    <div class="box">
+      <strong>Votar</strong><br/>
+      <input id="dniVot" placeholder="dni votante" value="12345678" />
+      <input id="candidato" placeholder="candidato" value="Candidato A" />
+      <input id="meta" placeholder="metadata" value="meta1" />
+      <button onclick="votar()">Enviar voto</button>
+    </div>
+
+    <div class="box">
+      <strong>Exportar</strong><br/>
+      <input id="fInicio" placeholder="YYYY-MM-DD" value="2020-01-01" />
+      <input id="fFin" placeholder="YYYY-MM-DD" value="2030-12-31" />
+      <select id="formato"><option value="csv">csv</option></select>
+      <label><input type="checkbox" id="incMeta" checked /> Incluir metadata</label>
+      <button onclick="generarExport()">Generar export</button>
+      <button onclick="historial()">Ver historial</button>
+    </div>
+
+    <div class="box">
+      <strong>Procesar export</strong><br/>
+      <input id="exportId" placeholder="ID export" />
+      <select id="script">
+        <option value="procesar_datos_exportados.py">procesar_datos_exportados.py</option>
+        <option value="analizar_estadisticas.py">analizar_estadisticas.py</option>
+      </select>
+      <button onclick="procesar()">Procesar</button>
+    </div>
+
+    <div class="box">
+      <strong>Respuesta</strong>
+      <pre id="out">--</pre>
+    </div>
+
+    <script>
+      const base = '';
+      async function registro(){
+        const u=document.getElementById('reg_username').value;
+        const p=document.getElementById('reg_password').value;
+        const dni=document.getElementById('reg_dni').value;
+        const res=await fetch('/api/auth/registro',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u,password:p,rol:'USER',dni})});
+        document.getElementById('out').textContent=JSON.stringify(await res.json(),null,2);
+      }
+      async function votar(){
+        const dni=document.getElementById('dniVot').value;
+        const candidato=document.getElementById('candidato').value;
+        const metadata=document.getElementById('meta').value;
+        const res=await fetch('/api/votacion/votar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dniVotante:dni,candidato,metadata})});
+        document.getElementById('out').textContent=JSON.stringify(await res.json(),null,2);
+      }
+      async function generarExport(){
+        const fInicio=document.getElementById('fInicio').value;
+        const fFin=document.getElementById('fFin').value;
+        const formato=document.getElementById('formato').value;
+        const incluirMetadata=document.getElementById('incMeta').checked;
+        const res=await fetch('/api/export/generar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fechaInicio:fInicio,fechaFin:fFin,formato,incluirMetadata})});
+        document.getElementById('out').textContent=JSON.stringify(await res.json(),null,2);
+      }
+      async function historial(){
+        const res=await fetch('/api/export/historial');
+        document.getElementById('out').textContent=JSON.stringify(await res.json(),null,2);
+      }
+      async function procesar(){
+        const id=document.getElementById('exportId').value;
+        const script=document.getElementById('script').value;
+        const res=await fetch(`/api/export/procesar/${id}?script=${encodeURIComponent(script)}`,{method:'POST'});
+        document.getElementById('out').textContent=JSON.stringify(await res.json(),null,2);
+      }
+    </script>
+  </body>
+</html>

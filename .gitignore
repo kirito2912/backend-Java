@@ -1,0 +1,12 @@
+target/
+.idea/
+.classpath
+.project
+.settings/
+*.iml
+python-scripts/exports/
+*.log
+*.class
+/.mvn/
+/.gradle/
+/.DS_Store
